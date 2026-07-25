@@ -7,8 +7,9 @@ import {
   serviceAreas,
   serviceAreasTitle,
   contactFormText,
+  whatsappLink,
 } from '@/data/content';
-import { fadeInUp, staggerContainer, staggerItem, viewportOnce } from '@/lib/motion';
+import { staggerContainer, staggerItem, viewportOnce } from '@/lib/motion';
 import SectionTitle from '@/components/SectionTitle';
 import { useT } from '@/i18n/LanguageContext';
 
@@ -33,17 +34,25 @@ interface FormErrors {
 
 const initialState: FormState = { name: '', phone: '', message: '' };
 
+/** 单个字段最大长度，避免超长内容撑爆 WhatsApp 链接 */
+const MAX = { name: 60, phone: 25, message: 800 } as const;
+
 /**
  * 联系我们区
- * - 左侧：WhatsApp/邮箱 + 服务区域
- * - 右侧：咨询表单（前端校验 + 成功提示）
- * 支持多语言：双语模式下中文主+英文小字
+ * - 左侧：WhatsApp/邮箱/小红书 + 服务区域
+ * - 右侧：咨询表单
+ *
+ * 表单提交策略：本站是纯静态托管，没有后端。
+ * 以前的实现只是弹一个「已提交」的假提示，客户填的内容其实丢了。
+ * 现在改为把内容拼成 WhatsApp 预填消息并打开对话，线索真正送达。
  */
 export default function Contact() {
   const { mode, t } = useT();
   const [form, setForm] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  // 蜜罐字段：真人看不到，机器人会填 — 填了就静默丢弃
+  const [honeypot, setHoneypot] = useState('');
 
   const validate = (): FormErrors => {
     const e: FormErrors = {};
@@ -67,12 +76,26 @@ export default function Contact() {
     ev.preventDefault();
     const e = validate();
     setErrors(e);
-    if (Object.keys(e).length === 0) {
-      // 无后端：仅前端展示成功提示
+    if (Object.keys(e).length > 0) return;
+
+    // 机器人提交：假装成功，不做任何事
+    if (honeypot.trim()) {
       setSubmitted(true);
       setForm(initialState);
-      setTimeout(() => setSubmitted(false), 4000);
+      return;
     }
+
+    const lines = [
+      `【${contactFormText.waTitle.zh} / ${contactFormText.waTitle.en}】`,
+      `${contactFormText.nameLabel.zh} / ${contactFormText.nameLabel.en}: ${form.name.trim()}`,
+      `${contactFormText.phoneLabel.zh} / ${contactFormText.phoneLabel.en}: ${form.phone.trim()}`,
+      `${contactFormText.messageLabel.zh} / ${contactFormText.messageLabel.en}: ${form.message.trim()}`,
+    ];
+    window.open(whatsappLink(lines.join('\n')), '_blank', 'noopener,noreferrer');
+
+    setSubmitted(true);
+    setForm(initialState);
+    setTimeout(() => setSubmitted(false), 6000);
   };
 
   const update =
@@ -91,7 +114,7 @@ export default function Contact() {
     border: '1px solid hsl(var(--border))',
     borderRadius: 'var(--radius-sm)',
     color: 'hsl(var(--foreground))',
-    fontSize: '15px',
+    fontSize: '16px', // 16px 以下 iOS Safari 会自动放大页面
     fontFamily: 'inherit',
     outline: 'none',
     transition: 'border-color 160ms ease',
@@ -123,8 +146,14 @@ export default function Contact() {
               const Icon = iconMap[item.icon as keyof typeof iconMap] ?? MapPin;
               // 有 href 的项渲染为可点击链接（电话跳 WhatsApp、邮箱跳 mailto）
               const Tag: React.ElementType = item.href ? 'a' : 'div';
+              const isExternal = !!item.href && item.href.startsWith('http');
               const linkProps = item.href
-                ? { href: item.href, target: '_blank', rel: 'noopener noreferrer' }
+                ? {
+                    href: item.href,
+                    ...(isExternal
+                      ? { target: '_blank', rel: 'noopener noreferrer' }
+                      : {}),
+                  }
                 : {};
               return (
                 <Tag
@@ -292,6 +321,20 @@ export default function Contact() {
               gap: '1.25rem',
             }}
           >
+            {/* 蜜罐 — 对真人隐藏 */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
+              <label htmlFor="contact-company">Company</label>
+              <input
+                id="contact-company"
+                name="company"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+
             <div>
               <label
                 htmlFor="contact-name"
@@ -316,7 +359,10 @@ export default function Contact() {
               </label>
               <input
                 id="contact-name"
+                name="name"
                 type="text"
+                autoComplete="name"
+                maxLength={MAX.name}
                 value={form.name}
                 onChange={update('name')}
                 placeholder={t(contactFormText.namePlaceholder)}
@@ -367,8 +413,11 @@ export default function Contact() {
               </label>
               <input
                 id="contact-phone"
+                name="phone"
                 type="tel"
                 inputMode="tel"
+                autoComplete="tel"
+                maxLength={MAX.phone}
                 value={form.phone}
                 onChange={update('phone')}
                 placeholder={t(contactFormText.phonePlaceholder)}
@@ -419,6 +468,8 @@ export default function Contact() {
               </label>
               <textarea
                 id="contact-message"
+                name="message"
+                maxLength={MAX.message}
                 value={form.message}
                 onChange={update('message')}
                 placeholder={t(contactFormText.messagePlaceholder)}
@@ -478,27 +529,42 @@ export default function Contact() {
               )}
             </motion.button>
 
-            <AnimatePresence>
-              {submitted && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 8 }}
-                  className="flex items-center"
-                  style={{
-                    gap: '0.5rem',
-                    padding: '12px 16px',
-                    background: 'hsl(var(--accent))',
-                    color: 'hsl(var(--accent-foreground))',
-                    borderRadius: 'var(--radius-sm)',
-                    fontSize: '14px',
-                  }}
-                >
-                  <CheckCircle2 size={18} />
-                  {t(contactFormText.success)}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <p
+              style={{
+                color: 'hsl(var(--muted-foreground))',
+                fontSize: '12.5px',
+                lineHeight: 1.6,
+                margin: 0,
+                textAlign: 'center',
+              }}
+            >
+              {t(contactFormText.hint)}
+            </p>
+
+            <div aria-live="polite">
+              <AnimatePresence>
+                {submitted && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    className="flex items-center"
+                    style={{
+                      gap: '0.5rem',
+                      padding: '12px 16px',
+                      background: 'hsl(var(--accent))',
+                      color: 'hsl(var(--accent-foreground))',
+                      borderRadius: 'var(--radius-sm)',
+                      fontSize: '14px',
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <CheckCircle2 size={18} className="shrink-0" />
+                    {t(contactFormText.success)}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </motion.form>
         </motion.div>
       </div>

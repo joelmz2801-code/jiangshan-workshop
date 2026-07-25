@@ -40,18 +40,24 @@
   --radius-lg: 2rem;
 
   --tracking-normal: 0.01em;
+
+  /* 固定导航栏高度 — 用于锚点滚动留白 */
+  --nav-height: 72px;
 }
 
 @layer base {
   html {
     /* 锚点跳转平滑（导航栏点击） */
     scroll-behavior: smooth;
+    /* 锚点定位时避开固定导航栏 */
+    scroll-padding-top: var(--nav-height);
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    font-family: 'Fraunces', ui-serif, serif;
+    font-family: 'Fraunces', ui-serif, Georgia, serif;
     letter-spacing: var(--tracking-normal);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -59,25 +65,59 @@
     line-height: 1.5;
     margin: 0;
     min-height: 100vh;
+    /* 防止任何元素横向溢出造成移动端左右晃动 */
+    overflow-x: hidden;
+  }
+
+  /* 图片默认不撑破容器 */
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  /* 键盘聚焦可见（鼠标点击不显示） */
+  :focus-visible {
+    outline: 2px solid hsl(var(--secondary));
+    outline-offset: 2px;
   }
 
   /* 每个 section 占满一屏并垂直居中 */
   .snap-section {
     min-height: 100vh;
+    /* svh 更贴合移动端浏览器地址栏收放后的真实高度 */
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 }
 
+/* 跳到主内容 — 仅键盘聚焦时出现 */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 12px 20px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  border-radius: 0 0 var(--radius-sm) 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  left: 0;
+}
+
 /* 移动端保留原生 scroll-snap（桌面端由 JS 接管实现丝滑缓动） */
 @media (pointer: coarse) {
   html {
-    scroll-snap-type: y mandatory;
+    scroll-snap-type: y proximity;
   }
   .snap-section {
     scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 }
 
@@ -109,5 +149,18 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* 打印时去掉大图与固定元素 */
+@media print {
+  nav,
+  .skip-link,
+  [aria-label='返回顶部'],
+  [aria-label='Back to top'] {
+    display: none !important;
+  }
+  .snap-section {
+    min-height: auto;
   }
 }

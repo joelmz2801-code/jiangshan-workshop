@@ -5,6 +5,10 @@ import { scrollToAnchor } from '@/lib/utils';
  * 平滑滚动 hook — 桌面端接管 wheel/键盘滚动
  * 用 easeInOutCubic 缓动曲线实现减速缓冲，一滚跳一页
  * 移动端不接管 wheel（由 CSS scroll-snap 处理），但仍拦截锚点点击
+ *
+ * 重要修正：如果某个区块比视口还高（笔记本小屏、字体放大、内容变多），
+ * 原来的实现会无条件 preventDefault，导致该区块下半部分永远看不到。
+ * 现在只有在区块内容已经滚到尽头时才整页跳转。
  */
 
 // easeInOutCubic 缓动：两端慢、中间快，过渡自然流畅
@@ -12,37 +16,36 @@ const easeInOutCubic = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 // 动画时长（ms）— 控制减速缓冲的持续时间
-// 调到 600ms：既有减速缓冲感，又不会因过慢产生阻力感
 const DURATION = 600;
 // wheel 冷却期（ms）— 动画结束后短暂忽略惯性滚动
 const COOLDOWN = 140;
 // wheel 最小触发阈值 — 忽略微小滚动
 const WHEEL_THRESHOLD = 5;
+// 边缘判定容差（px）
+const EDGE_TOLERANCE = 2;
+
+const FORM_SELECTOR = 'textarea, input, select, [contenteditable="true"], [data-native-scroll]';
 
 export function useSmoothScroll() {
   const isAnimating = useRef(false);
   const cooldownTimer = useRef<number | null>(null);
 
   // 锚点点击拦截 — 所有设备生效（桌面+移动），不依赖 React onClick
-  // 用原生 document 监听器，避免抽屉菜单退出动画期间 React 事件失效
   useEffect(() => {
     const handleAnchorClick = (e: MouseEvent) => {
-      // 只处理左键点击
       if (e.button !== 0) return;
-      // 找到最近的 a[href^="#"] 祖先
+      // 允许 Ctrl/Cmd/Shift + 点击的原生行为（新标签页等）
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const target = e.target as HTMLElement;
       const anchor = target.closest('a[href^="#"]') as HTMLAnchorElement | null;
       if (!anchor) return;
       const href = anchor.getAttribute('href');
       if (!href || href === '#' || !href.startsWith('#')) return;
-      // 跳过新窗口/新标签打开的链接
       if (anchor.target === '_blank') return;
-      // 确认目标元素存在
       if (!document.querySelector(href)) return;
       e.preventDefault();
       scrollToAnchor(href);
     };
-    // 用 capture 阶段，确保最早拦截
     document.addEventListener('click', handleAnchorClick, true);
     return () => document.removeEventListener('click', handleAnchorClick, true);
   }, []);
@@ -61,9 +64,8 @@ export function useSmoothScroll() {
         document.querySelectorAll<HTMLElement>('main > section, footer'),
       );
 
-    /** 根据当前 scrollY 找到最接近的页面索引 */
-    const getCurrentIndex = (): number => {
-      const pages = getPages();
+    /** 距离当前 scrollY 最近的页面索引（用于整页吸附） */
+    const getNearestIndex = (pages: HTMLElement[]): number => {
       const scrollY = window.scrollY;
       let closest = 0;
       let minDist = Infinity;
@@ -77,13 +79,23 @@ export function useSmoothScroll() {
       return closest;
     };
 
+    /** 视口顶部实际落在哪一页里 */
+    const getContainingIndex = (pages: HTMLElement[]): number => {
+      const y = window.scrollY + 1;
+      for (let i = pages.length - 1; i >= 0; i -= 1) {
+        if (y >= pages[i].offsetTop) return i;
+      }
+      return 0;
+    };
+
     /** 用缓动曲线平滑滚动到目标页面 */
     const scrollToIndex = (targetIndex: number) => {
       const pages = getPages();
       if (targetIndex < 0 || targetIndex >= pages.length) return;
 
       const target = pages[targetIndex];
-      const targetY = target.offsetTop;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const targetY = Math.min(target.offsetTop, Math.max(maxScroll, 0));
       const startY = window.scrollY;
       const distance = targetY - startY;
       if (Math.abs(distance) < 2) return;
@@ -100,8 +112,6 @@ export function useSmoothScroll() {
         if (progress < 1) {
           requestAnimationFrame(animate);
         } else {
-          isAnimating.current = false;
-          // 动画结束后设置冷却期，忽略 trackpad 惯性滚动
           if (cooldownTimer.current) clearTimeout(cooldownTimer.current);
           cooldownTimer.current = window.setTimeout(() => {
             isAnimating.current = false;
@@ -112,56 +122,91 @@ export function useSmoothScroll() {
       requestAnimationFrame(animate);
     };
 
+    /**
+     * 当前区块是否还有内容没看完 —— 有的话交还给原生滚动
+     */
+    const shouldYieldToNative = (dir: 1 | -1, pages: HTMLElement[]): boolean => {
+      const idx = getContainingIndex(pages);
+      const current = pages[idx];
+      if (!current) return false;
+      const viewport = window.innerHeight;
+      if (current.offsetHeight <= viewport + EDGE_TOLERANCE) return false;
+
+      const top = current.offsetTop;
+      const bottom = top + current.offsetHeight;
+      const atTop = window.scrollY <= top + EDGE_TOLERANCE;
+      const atBottom = window.scrollY + viewport >= bottom - EDGE_TOLERANCE;
+      return (dir > 0 && !atBottom) || (dir < 0 && !atTop);
+    };
+
     const onWheel = (e: WheelEvent) => {
-      // 在表单元素内滚动时不拦截（textarea/input 需要原生滚动）
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'INPUT' ||
-        target.closest('textarea, input')
-      ) {
+      // 在表单元素内滚动时不拦截
+      const target = e.target as HTMLElement | null;
+      if (target && typeof target.closest === 'function' && target.closest(FORM_SELECTOR)) {
         return;
       }
 
-      // 始终阻止原生滚动（桌面端完全由 JS 接管）
+      const pages = getPages();
+      if (!pages.length) return;
+
+      const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
+
+      // 高于视口的长区块：先让用户看完内容，不劫持
+      if (!isAnimating.current && shouldYieldToNative(dir, pages)) return;
+
       e.preventDefault();
 
-      // 动画进行中或冷却期内忽略
       if (isAnimating.current) return;
       if (Math.abs(e.deltaY) < WHEEL_THRESHOLD) return;
 
-      const currentIndex = getCurrentIndex();
-      const direction = e.deltaY > 0 ? 1 : -1;
-      scrollToIndex(currentIndex + direction);
+      const from = pages[getContainingIndex(pages)].offsetHeight > window.innerHeight
+        ? getContainingIndex(pages)
+        : getNearestIndex(pages);
+
+      scrollToIndex(from + dir);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (isAnimating.current) return;
-      // 在表单元素内不拦截键盘
-      const target = e.target as HTMLElement;
-      if (
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'INPUT' ||
-        target.closest('textarea, input')
-      ) {
+      const target = e.target as HTMLElement | null;
+      if (target && typeof target.closest === 'function' && target.closest(FORM_SELECTOR)) {
         return;
       }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      const currentIndex = getCurrentIndex();
+      const pages = getPages();
+      if (!pages.length) return;
+      const nearest = getNearestIndex(pages);
+
       switch (e.key) {
         case 'ArrowDown':
         case 'PageDown':
+          if (shouldYieldToNative(1, pages)) return;
           e.preventDefault();
-          scrollToIndex(currentIndex + 1);
+          scrollToIndex(nearest + 1);
           break;
         case 'ArrowUp':
         case 'PageUp':
+          if (shouldYieldToNative(-1, pages)) return;
           e.preventDefault();
-          scrollToIndex(currentIndex - 1);
+          scrollToIndex(nearest - 1);
           break;
-        case ' ':
+        case 'Home':
           e.preventDefault();
-          scrollToIndex(currentIndex + (e.shiftKey ? -1 : 1));
+          scrollToIndex(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          scrollToIndex(pages.length - 1);
+          break;
+        case ' ': {
+          const dir: 1 | -1 = e.shiftKey ? -1 : 1;
+          if (shouldYieldToNative(dir, pages)) return;
+          e.preventDefault();
+          scrollToIndex(nearest + dir);
+          break;
+        }
+        default:
           break;
       }
     };
