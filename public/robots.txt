@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
 
-# 构建产物无需被抓取
-Disallow: /build/
-
 Sitemap: https://klb-workshop.pages.dev/sitemap.xml
