@@ -1,14 +1,15 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { site, casesPageText } from '@/data/content';
+import { asset } from '@/lib/asset';
 import { fadeInUp, staggerContainer, staggerItem, viewportOnce } from '@/lib/motion';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import WhatsAppFAB from '@/components/WhatsAppFAB';
 import { useT } from '@/i18n/LanguageContext';
 
 /**
  * 真实案例页 — 展示修复前后的对比效果
  * 4 组对比：A / B / C / D（每组 1=修复前、2=修复后）
- * 支持多语言：双语模式下中文主+英文小字
  */
 interface CaseGroup {
   id: string;
@@ -16,33 +17,17 @@ interface CaseGroup {
   after: string;
 }
 
-const caseGroups: CaseGroup[] = [
-  { id: 'A', before: './assets/cases/A1.jpeg', after: './assets/cases/A2.jpeg' },
-  { id: 'B', before: './assets/cases/B1.jpeg', after: './assets/cases/B2.jpeg' },
-  { id: 'C', before: './assets/cases/C1.jpeg', after: './assets/cases/C2.jpeg' },
-  { id: 'D', before: './assets/cases/D1.jpeg', after: './assets/cases/D2.jpeg' },
-];
+const caseGroups: CaseGroup[] = ['A', 'B', 'C', 'D'].map((id) => ({
+  id,
+  before: asset(`assets/cases/${id}1.jpeg`),
+  after: asset(`assets/cases/${id}2.jpeg`),
+}));
 
 export default function Cases() {
   const { mode, t } = useT();
 
-  /** 渲染双语文本（中文主+英文小字） */
-  const renderBi = (text: { zh: string; en: string }) => {
-    if (mode === 'bi') {
-      return (
-        <span style={{ display: 'inline-flex', flexDirection: 'column', lineHeight: 1.2 }}>
-          <span>{text.zh}</span>
-          <span style={{ fontSize: '0.7em', opacity: 0.8, marginTop: '0.15em' }}>
-            {text.en}
-          </span>
-        </span>
-      );
-    }
-    return <span>{t(text)}</span>;
-  };
-
   return (
-    <div style={{ minHeight: '100vh', background: 'hsl(var(--background))' }}>
+    <div style={{ minHeight: '100svh', background: 'hsl(var(--background))' }}>
       {/* 顶部导航条 */}
       <header
         className="fixed left-0 right-0 top-0 z-50"
@@ -55,7 +40,7 @@ export default function Cases() {
       >
         <div
           className="mx-auto flex items-center justify-between px-6 lg:px-8"
-          style={{ maxWidth: '1280px', height: '72px' }}
+          style={{ maxWidth: '1280px', height: 'var(--nav-height)' }}
         >
           <a
             href="./index.html"
@@ -85,9 +70,11 @@ export default function Cases() {
             <LanguageSwitcher />
             <div className="flex items-center" style={{ gap: '0.5rem' }}>
               <img
-                src="/assets/logo.svg"
+                src={site.logo}
                 alt=""
                 aria-hidden="true"
+                width={20}
+                height={20}
                 className="h-5 w-5"
                 style={{ color: 'hsl(var(--foreground))' }}
               />
@@ -181,119 +168,121 @@ export default function Cases() {
             className="grid grid-cols-1 md:grid-cols-2"
             style={{ gap: '2rem', marginTop: '3.5rem' }}
           >
-            {caseGroups.map((group) => (
-              <motion.div
-                key={group.id}
-                variants={staggerItem}
-                className="overflow-hidden"
-                style={{
-                  background: 'hsl(var(--card))',
-                  border: '1px solid hsl(var(--border))',
-                  borderRadius: 'var(--radius)',
-                }}
-              >
-                {/* 对比图区域 */}
-                <div
-                  className="grid grid-cols-2"
-                  style={{ minHeight: '280px' }}
+            {caseGroups.map((group, index) => {
+              // 首屏的第一组用 eager，其余全部懒加载 — 案例图很大，别一次全拉
+              const eager = index === 0;
+              return (
+                <motion.div
+                  key={group.id}
+                  variants={staggerItem}
+                  className="overflow-hidden"
+                  style={{
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: 'var(--radius)',
+                  }}
                 >
-                  {/* 之前 */}
-                  <div
-                    className="relative"
-                    style={{
-                      borderRight: '1px solid hsl(var(--border))',
-                      background: 'hsl(var(--muted))',
-                    }}
-                  >
-                    <img
-                      src={group.before}
-                      alt={`${t(casesPageText.caseLabel)} ${group.id} ${t(casesPageText.before)}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                      style={{ minHeight: '280px' }}
-                    />
-                    <span
-                      className="absolute"
+                  {/* 对比图区域 */}
+                  <div className="grid grid-cols-2" style={{ minHeight: '280px' }}>
+                    {/* 之前 */}
+                    <div
+                      className="relative"
                       style={{
-                        top: '12px',
-                        left: '12px',
-                        padding: '4px 10px',
-                        background: 'hsl(var(--foreground) / 0.85)',
-                        color: 'hsl(var(--primary-foreground))',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        borderRadius: '4px',
-                        letterSpacing: '0.02em',
+                        borderRight: '1px solid hsl(var(--border))',
+                        background: 'hsl(var(--muted))',
                       }}
                     >
-                      {t(casesPageText.before)}
-                    </span>
-                  </div>
-                  {/* 之后 */}
-                  <div
-                    className="relative"
-                    style={{ background: 'hsl(var(--accent))' }}
-                  >
-                    <img
-                      src={group.after}
-                      alt={`${t(casesPageText.caseLabel)} ${group.id} ${t(casesPageText.after)}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                      style={{ minHeight: '280px' }}
-                    />
-                    <span
-                      className="absolute"
-                      style={{
-                        top: '12px',
-                        left: '12px',
-                        padding: '4px 10px',
-                        background: 'hsl(var(--secondary))',
-                        color: 'hsl(var(--secondary-foreground))',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        borderRadius: '4px',
-                        letterSpacing: '0.02em',
-                      }}
-                    >
-                      {t(casesPageText.after)}
-                    </span>
-                  </div>
-                </div>
-                {/* 案例说明 */}
-                <div
-                  className="flex items-center justify-between"
-                  style={{ padding: '1.25rem 1.5rem' }}
-                >
-                  <span
-                    style={{
-                      color: 'hsl(var(--foreground))',
-                      fontSize: '15px',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {mode === 'bi' ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.35rem' }}>
-                        <span>{casesPageText.caseLabel.zh} {group.id}</span>
-                        <span style={{ fontSize: '11px', opacity: 0.65 }}>{casesPageText.caseLabel.en} {group.id}</span>
+                      <img
+                        src={group.before}
+                        alt={`${t(casesPageText.caseLabel)} ${group.id} ${t(casesPageText.before)}`}
+                        loading={eager ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                        style={{ minHeight: '280px' }}
+                      />
+                      <span
+                        className="absolute"
+                        style={{
+                          top: '12px',
+                          left: '12px',
+                          padding: '4px 10px',
+                          background: 'hsl(var(--foreground) / 0.85)',
+                          color: 'hsl(var(--primary-foreground))',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          borderRadius: '4px',
+                          letterSpacing: '0.02em',
+                        }}
+                      >
+                        {t(casesPageText.before)}
                       </span>
-                    ) : (
-                      <span>{t(casesPageText.caseLabel)} {group.id}</span>
-                    )}
-                  </span>
-                  <span
-                    style={{
-                      color: 'hsl(var(--muted-foreground))',
-                      fontSize: '13px',
-                    }}
+                    </div>
+                    {/* 之后 */}
+                    <div className="relative" style={{ background: 'hsl(var(--accent))' }}>
+                      <img
+                        src={group.after}
+                        alt={`${t(casesPageText.caseLabel)} ${group.id} ${t(casesPageText.after)}`}
+                        loading={eager ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                        style={{ minHeight: '280px' }}
+                      />
+                      <span
+                        className="absolute"
+                        style={{
+                          top: '12px',
+                          left: '12px',
+                          padding: '4px 10px',
+                          background: 'hsl(var(--secondary))',
+                          color: 'hsl(var(--secondary-foreground))',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          borderRadius: '4px',
+                          letterSpacing: '0.02em',
+                        }}
+                      >
+                        {t(casesPageText.after)}
+                      </span>
+                    </div>
+                  </div>
+                  {/* 案例说明 */}
+                  <div
+                    className="flex items-center justify-between"
+                    style={{ padding: '1.25rem 1.5rem' }}
                   >
-                    {t(casesPageText.desc)}
-                  </span>
-                </div>
-              </motion.div>
-            ))}
+                    <span
+                      style={{
+                        color: 'hsl(var(--foreground))',
+                        fontSize: '15px',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {mode === 'bi' ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '0.35rem' }}>
+                          <span>{casesPageText.caseLabel.zh} {group.id}</span>
+                          <span style={{ fontSize: '11px', opacity: 0.65 }}>{casesPageText.caseLabel.en} {group.id}</span>
+                        </span>
+                      ) : (
+                        <span>{t(casesPageText.caseLabel)} {group.id}</span>
+                      )}
+                    </span>
+                    <span
+                      style={{
+                        color: 'hsl(var(--muted-foreground))',
+                        fontSize: '13px',
+                      }}
+                    >
+                      {t(casesPageText.desc)}
+                    </span>
+                  </div>
+                </motion.div>
+              );
+            })}
           </motion.div>
         </div>
       </main>
+
+      <WhatsAppFAB />
     </div>
   );
 }

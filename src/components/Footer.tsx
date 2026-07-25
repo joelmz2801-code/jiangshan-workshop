@@ -4,7 +4,6 @@ import { useT } from '@/i18n/LanguageContext';
 /**
  * 页脚 — 深色背景，品牌信息 + 版权
  * 小红书入口已移至 Contact 区（邮箱下方），便于客户看到
- * 支持多语言：双语模式下中文主+英文小字
  */
 export default function Footer() {
   const { t } = useT();
@@ -15,9 +14,8 @@ export default function Footer() {
         background: 'hsl(var(--foreground))',
         color: 'hsl(var(--primary-foreground))',
         padding: '3rem 1.5rem',
-        minHeight: '100vh',
+        minHeight: '100svh',
         scrollSnapAlign: 'start',
-        scrollSnapStop: 'always',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
@@ -29,9 +27,11 @@ export default function Footer() {
       >
         <div className="flex items-center" style={{ gap: '0.5rem' }}>
           <img
-            src="/assets/logo.svg"
+            src={site.logo}
             alt=""
             aria-hidden="true"
+            width={16}
+            height={16}
             className="h-4 w-4"
             style={{
               color: 'hsl(var(--primary-foreground))',

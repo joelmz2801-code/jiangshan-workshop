@@ -10,7 +10,6 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
  * - 桌面：Logo + 横向链接 + 语言切换器
  * - 移动端：汉堡按钮 → 全屏抽屉菜单
  * - 固定顶部、毛玻璃背景
- * 支持多语言：双语模式下中文主+英文小字
  */
 export default function Navbar() {
   const { mode, t } = useT();
@@ -39,14 +38,7 @@ export default function Navbar() {
   }, [mobileOpen]);
 
   /** 点击本页锚点链接 — 关闭移动菜单（滚动由 useSmoothScroll 的全局监听器处理） */
-  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (!href.startsWith('#')) return;
-    // 不 preventDefault，让全局监听器统一处理滚动
-    // 这里只需关闭移动菜单
-    setMobileOpen(false);
-  };
-
-  const handleNavClick = () => setMobileOpen(false);
+  const handleAnchorClick = () => setMobileOpen(false);
 
   /** 渲染导航链接文本（双语模式中文上+英文下） */
   const renderNavLabel = (text: { zh: string; en: string }) => {
@@ -75,7 +67,7 @@ export default function Navbar() {
     >
       <div
         className="mx-auto flex items-center justify-between px-6 lg:px-8"
-        style={{ maxWidth: '1280px', height: '72px' }}
+        style={{ maxWidth: '1280px', height: 'var(--nav-height)' }}
       >
         {/* Logo */}
         <a
@@ -85,9 +77,11 @@ export default function Navbar() {
           aria-label={site.name}
         >
           <img
-            src="/assets/logo.svg"
+            src={site.logo}
             alt=""
             aria-hidden="true"
+            width={20}
+            height={20}
             className="h-5 w-5"
             style={{ color: 'hsl(var(--foreground))' }}
           />
@@ -109,7 +103,7 @@ export default function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              onClick={(e) => handleAnchorClick(e, link.href)}
+              onClick={handleAnchorClick}
               className="nav-link transition-colors duration-200"
               style={{
                 color: 'hsl(var(--muted-foreground))',
@@ -157,8 +151,9 @@ export default function Navbar() {
           className="md:hidden flex h-10 w-10 items-center justify-center rounded-md"
           aria-label={mobileOpen ? t(menuLabels.close) : t(menuLabels.open)}
           aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
           onClick={() => setMobileOpen((v) => !v)}
-          style={{ color: 'hsl(var(--foreground))' }}
+          style={{ color: 'hsl(var(--foreground))', background: 'transparent', border: 'none', cursor: 'pointer' }}
         >
           {mobileOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -168,6 +163,7 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -186,18 +182,12 @@ export default function Navbar() {
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={(e) => handleAnchorClick(e, link.href)}
+                  onClick={handleAnchorClick}
                   className="block rounded-md px-3 py-3 transition-colors duration-200"
                   style={{
                     color: 'hsl(var(--foreground))',
                     fontSize: '16px',
                     textDecoration: 'none',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'hsl(var(--muted))';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'transparent';
                   }}
                 >
                   {renderNavLabel(link.label)}
@@ -208,18 +198,12 @@ export default function Navbar() {
                 href="./cases.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={handleNavClick}
+                onClick={handleAnchorClick}
                 className="block rounded-md px-3 py-3 transition-colors duration-200"
                 style={{
                   color: 'hsl(var(--foreground))',
                   fontSize: '16px',
                   textDecoration: 'none',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'hsl(var(--muted))';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'transparent';
                 }}
               >
                 {renderNavLabel(casesNavLabel)}

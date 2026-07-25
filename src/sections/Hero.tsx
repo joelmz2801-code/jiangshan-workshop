@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { hero, scrollDownLabel } from '@/data/content';
+import { asset } from '@/lib/asset';
 import { fadeInUp, viewportOnce } from '@/lib/motion';
 import { useT } from '@/i18n/LanguageContext';
 
@@ -8,7 +9,6 @@ import { useT } from '@/i18n/LanguageContext';
  * - 全屏背景图 + 深色渐变遮罩
  * - 居中标题/副标题/CTA
  * - 底部弹跳的向下滚动指示器
- * 支持多语言：双语模式下中文主+英文小字
  * 锚点点击由 useSmoothScroll 的全局监听器统一处理
  */
 export default function Hero() {
@@ -18,7 +18,7 @@ export default function Hero() {
     <section
       id="hero"
       className="relative w-full overflow-hidden"
-      style={{ minHeight: '100vh', scrollSnapAlign: 'start', scrollSnapStop: 'always' }}
+      style={{ minHeight: '100svh', scrollSnapAlign: 'start' }}
     >
       {/* 背景图 */}
       <img
@@ -26,6 +26,7 @@ export default function Hero() {
         alt={t(hero.imageAlt)}
         // @ts-expect-error — React 18 使用小写 fetchpriority，类型定义可能未更新
         fetchpriority="high"
+        decoding="async"
         className="absolute inset-0 h-full w-full object-cover"
         style={{ objectPosition: 'center 40%' }}
       />
@@ -45,7 +46,7 @@ export default function Hero() {
         animate="visible"
         viewport={viewportOnce}
         className="relative z-10 flex flex-col items-center justify-center px-6 text-center"
-        style={{ minHeight: '100vh' }}
+        style={{ minHeight: '100svh' }}
       >
         {mode === 'bi' ? (
           <>
@@ -169,9 +170,11 @@ export default function Hero() {
           }}
         >
           <img
-            src="/assets/arrow-down.svg"
+            src={asset('assets/arrow-down.svg')}
             alt=""
             aria-hidden="true"
+            width={24}
+            height={24}
             className="h-6 w-6"
           />
         </a>

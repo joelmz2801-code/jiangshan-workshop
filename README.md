@@ -1,101 +1,103 @@
 # KLB瓷砖家具美容官网
 
-基于设计稿还原的工艺修补工作室展示型官网，采用 Vite + React + TypeScript + TailwindCSS 构建，支持亮/暗主题、多端适配，并预配置 GitHub Pages 与 Cloudflare Pages 双部署方案。
+工艺修补工作室展示型官网，Vite + React + TypeScript + TailwindCSS，中英双语，部署在 Cloudflare Pages。
+
+线上地址：<https://klb-workshop.pages.dev/>
 
 ## 技术栈
 
 | 层级 | 技术 |
 |------|------|
-| 构建工具 | Vite 6 |
+| 构建工具 | Vite 6（多页面：`index.html` + `cases.html`） |
 | 框架 | React 18 + TypeScript |
-| 样式 | TailwindCSS 3（与设计稿 CDN 版本对齐） |
+| 样式 | TailwindCSS 3 + CSS 变量主题 |
 | 动效 | Framer Motion 11 |
 | 图标 | Lucide React |
-| 字体 | Fraunces（Google Fonts） |
+| 字体 | Fraunces（Google Fonts，仅 400–700 字重） |
 
 ## 本地开发
 
 ```bash
 npm install      # 安装依赖
-npm run dev      # 启动开发服务器 http://localhost:5173
+npm run dev      # 开发服务器 http://localhost:5173
 npm run build    # 生产构建，产物输出至 dist/
 npm run preview  # 本地预览构建产物
 npm run check    # TypeScript 类型检查
+npm run lint     # ESLint
 ```
 
 ## 项目结构
 
 ```
 src/
-├── components/      # 通用组件（导航、页脚、主题切换、返回顶部等）
-├── sections/        # 页面区块（Hero、Services、Materials、Contact）
-├── hooks/           # 自定义 Hook（useTheme）
-├── data/            # 站点内容常量（文案、服务、材质数据）
-├── lib/             # 工具（cn、motion 动画预设）
-└── pages/           # 页面（Home）
+├── components/   # 通用组件（Navbar、Footer、BackToTop、WhatsAppFAB、语言切换等）
+├── sections/     # 首页区块（Hero、Services、Materials、Contact）
+├── pages/        # 页面（Home、Cases）
+├── hooks/        # useSmoothScroll（桌面端整页缓动滚动）
+├── i18n/         # LanguageContext（zh / en / bi 三种模式，默认 bi）
+├── data/         # content.ts —— 所有文案与联系方式
+└── lib/          # asset()、cn()、motion 预设、锚点滚动
+public/
+├── assets/       # 站点图片（不带 hash，替换即生效）
+├── _headers      # Cloudflare 安全头 + 缓存策略
+├── _redirects    # /cases、/whatsapp 短链
+├── robots.txt / sitemap.xml / site.webmanifest / 404.html
 ```
 
 ## 内容修改
 
-所有可配置文案集中在 `src/data/content.ts`，修改后无需改动组件即可更新站点显示内容（包括服务描述、材质列表、联系方式等）。
+所有文案、联系方式、服务与材质数据集中在 `src/data/content.ts`，改完即可，无需动组件。
+更换图片：直接替换 `public/assets/` 下的同名文件（文件名不带 hash，缓存 1 天内生效）。
 
-## 部署
+## 图片压缩（重要）
 
-本项目同时支持两种部署方式，互不冲突。
+`public/assets/cases/` 的原图是手机直出，单张 1.6–3.2 MB，整页约 17 MB。
+每次新增案例图后请跑一次压缩：
 
-### 方式一：GitHub Pages（自动）
+```bash
+npm i -D sharp
+node scripts/optimize-images.mjs
+```
 
-已配置 `.github/workflows/deploy.yml`：
+脚本会限宽 1600px、转成渐进式 JPEG，并顺带清掉 EXIF（手机照片里可能带 GPS 定位）。
 
-1. 将代码推送到 `main` 分支
-2. GitHub Actions 自动执行：安装依赖 → 构建 → 部署到 GitHub Pages
-3. 在仓库 **Settings → Pages** 中将 Source 设为 `GitHub Actions`
+## 部署（Cloudflare Pages）
 
-> 注：`vite.config.ts` 中已设置 `base: './'`，使用相对路径，适配 GitHub Pages 子路径部署。
+Git 集成，push 到 `main` 自动构建：
 
-### 方式二：Cloudflare Pages
+- 构建命令：`npm run build`
+- 输出目录：`dist`
+- 环境变量：无
 
-**选项 A — Git 集成（推荐）**：
-
-1. 登录 Cloudflare Dashboard → Pages → Create a project → Connect to Git
-2. 选择本仓库
-3. 配置：
-   - 构建命令：`npm run build`
-   - 输出目录：`dist`
-   - 环境变量：无
-4. 保存后每次 push 自动构建部署
-
-**选项 B — wrangler 直传**：
+手动直传：
 
 ```bash
 npm run build
 npx wrangler pages deploy dist --project-name=klb-workshop
 ```
 
-`public/_headers` 已配置静态资源缓存策略与安全头。
+`base: './'` 使用相对路径，因此同一份产物也能放到 GitHub Pages 子路径下。
 
-## 多端适配
+## 安全与缓存
 
-| 设备 | 断点 | 策略 |
-|------|------|------|
-| 桌面 | ≥ 1024px | 完整多列布局 |
-| 平板 | 768-1023px | 双列保持、导航桌面菜单 |
-| 手机 | < 768px | 单列、汉堡菜单、间距压缩 |
+`public/_headers` 已配置：
 
-## 主题
+- `Content-Security-Policy`（脚本仅限同源，字体白名单 Google Fonts）
+- `Strict-Transport-Security`、`X-Frame-Options`、`X-Content-Type-Options`
+- `Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Opener-Policy`
+- `/build/*`（带 hash 的构建产物）强缓存一年 immutable；`/assets/*` 图片 1 天；HTML 不缓存
 
-- 跟随系统 `prefers-color-scheme` 自动识别
-- 右下角浮动按钮手动切换
-- 选择持久化到 `localStorage`
-- 在 `<head>` 注入 inline 脚本避免 FOUC（主题闪烁）
+> 注意：页面里如果要新增内联 `<script>`，会被 CSP 拦下。请写成模块放进 `src/`。
+
+## 联系表单
+
+纯静态托管没有后端，表单提交会把内容拼成 WhatsApp 预填消息并打开对话，
+线索直接进 WhatsApp（`src/sections/Contact.tsx`）。表单带蜜罐字段防机器人。
+如果以后想收邮件，可以接 Cloudflare Pages Functions 或 Formspree。
 
 ## 可访问性
 
-- 语义化 HTML5 标签
-- ARIA 标签与键盘可达
-- `prefers-reduced-motion` 支持
-- 表单字段关联 label 与错误提示
-
-## 设计稿来源
-
-基于用户提供的「首页」设计稿 1:1 还原，所有图片资源位于 `public/assets/`。
+- 语义化 HTML5 + 跳到主内容链接
+- ARIA 标签、键盘可达、`:focus-visible` 焦点环
+- `prefers-reduced-motion` 时关闭动效与滚动接管
+- 超出视口高度的区块不会被整页滚动劫持
