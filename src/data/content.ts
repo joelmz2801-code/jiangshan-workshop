@@ -4,6 +4,20 @@
  */
 
 import type { LocalizedText } from '@/i18n/LanguageContext';
+import { asset } from '@/lib/asset';
+
+/** 站点线上地址（用于分享链接、结构化数据等） */
+export const SITE_URL = 'https://klb-workshop.pages.dev';
+
+/** WhatsApp 国际格式号码（马来西亚 +60，去掉前导 0） */
+export const WHATSAPP_NUMBER = '60162523524';
+export const WHATSAPP_DISPLAY = '016-252 3524';
+
+/** 生成 WhatsApp 深链，可带预填文本 */
+export function whatsappLink(text?: string): string {
+  const base = `https://wa.me/${WHATSAPP_NUMBER}`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+}
 
 export const site = {
   name: 'KLB瓷砖家具美容',
@@ -16,6 +30,7 @@ export const site = {
     zh: '专注补洞修复与手工调色，让每一道瑕疵消失于无形',
     en: 'Specialized in hole repair and custom color mixing, making every flaw disappear',
   } as LocalizedText,
+  logo: asset('assets/logo.svg'),
 } as const;
 
 export const navLinks: { href: string; label: LocalizedText }[] = [
@@ -49,7 +64,7 @@ export const hero = {
   } as LocalizedText,
   ctaText: { zh: '了解服务', en: 'Explore Services' } as LocalizedText,
   ctaHref: '#services',
-  image: '/assets/hero-craftsman.jpg',
+  image: asset('assets/hero-craftsman.jpg'),
   imageAlt: { zh: '匠人在温暖的木质工作台上进行精细修复', en: 'Craftsman performing fine repair on a warm wooden workbench' } as LocalizedText,
 } as const;
 
@@ -71,7 +86,7 @@ export const services: ServiceItem[] = [
       zh: '专注木质、大理石等各类材质的孔洞修复。采用专业填充材料与精密工艺，修复后表面平整光滑，与原有材质浑然一体，不留痕迹。无论是装修遗留的钉孔、意外磕碰，还是岁月侵蚀的破损，都能恢复如初。',
       en: 'Expert repair for wood, marble, and tiles — nail holes, dents, and damage restored seamlessly.',
     },
-    image: '/assets/service-patch-v2.jpg',
+    image: asset('assets/service-patch-v2.jpg'),
     imageAlt: { zh: '补洞修复过程', en: 'Hole repair process' },
     colSpan: 7,
   },
@@ -82,7 +97,7 @@ export const services: ServiceItem[] = [
       zh: '凭借多年经验与敏锐色感，为各种材质精准调配色彩。无论木质纹理、石材色泽还是墙面涂料，都能实现完美匹配，恢复如初。',
       en: 'Precise color matching for wood, stone, and paint — restored to look brand new.',
     },
-    image: '/assets/service-color.jpg',
+    image: asset('assets/service-color.jpg'),
     imageAlt: { zh: '手工调色过程', en: 'Custom color mixing process' },
     colSpan: 5,
   },
@@ -111,19 +126,19 @@ export const materials: MaterialItem[] = [
   {
     id: 'wood',
     name: { zh: '木质', en: 'Wood' },
-    image: '/assets/material-wood.jpg',
+    image: asset('assets/material-wood.jpg'),
     imageAlt: { zh: '温暖的橡木纹理', en: 'Warm oak grain' },
   },
   {
     id: 'marble',
     name: { zh: '大理石', en: 'Marble' },
-    image: '/assets/material-marble.jpg',
+    image: asset('assets/material-marble.jpg'),
     imageAlt: { zh: '温暖的米色大理石纹理', en: 'Warm beige marble texture' },
   },
   {
     id: 'tiles',
     name: { zh: '瓷砖', en: 'Tiles' },
-    image: '/assets/material-stone.jpg',
+    image: asset('assets/material-stone.jpg'),
     imageAlt: { zh: '瓷砖纹理', en: 'Tile texture' },
   },
 ];
@@ -165,10 +180,9 @@ export const contactInfo: ContactItem[] = [
   {
     key: 'whatsapp',
     label: { zh: 'WhatsApp', en: 'WhatsApp' },
-    value: '0162523524',
+    value: WHATSAPP_DISPLAY,
     icon: 'phone',
-    // 点击跳转 WhatsApp（马来西亚号码 +60，去掉前导 0）
-    href: 'https://wa.me/60162523524',
+    href: whatsappLink(),
   },
   {
     key: 'email',
@@ -182,7 +196,7 @@ export const contactInfo: ContactItem[] = [
     label: { zh: '小红书', en: 'RedNote' },
     value: 'KLB瓷砖家具美容',
     icon: 'link',
-    href: 'https://www.rednote.com/user/profile/61ab537d000000001000d825?xsec_token=ABRc08PgYdAsJkKuCcJMuqOzCz7IOoGQubA6jObn8w90I=&xsec_source=pc_note',
+    href: 'https://www.rednote.com/user/profile/61ab537d000000001000d825',
   },
 ];
 
@@ -199,11 +213,16 @@ export const contactFormText = {
   messagePlaceholder: { zh: '简要描述您的修复需求', en: 'Briefly describe your repair needs' },
   messageError: { zh: '请输入您的需求', en: 'Please enter your request' },
   messageShortError: { zh: '留言至少 5 个字', en: 'Message must be at least 5 characters' },
-  submit: { zh: '提交咨询', en: 'Submit Inquiry' },
-  success: {
-    zh: '咨询已提交，我们会尽快与您联系。',
-    en: 'Inquiry submitted. We will contact you soon.',
+  submit: { zh: '通过 WhatsApp 发送', en: 'Send via WhatsApp' },
+  hint: {
+    zh: '点击后将打开 WhatsApp，内容已自动填好，确认发送即可。',
+    en: 'Opens WhatsApp with your message pre-filled — just hit send.',
   },
+  success: {
+    zh: '已为您打开 WhatsApp，请确认发送。若未自动打开，请直接联系 016-252 3524。',
+    en: 'WhatsApp opened — please confirm and send. If it did not open, contact us at +60 16-252 3524.',
+  },
+  waTitle: { zh: '网站咨询', en: 'Website Inquiry' },
 } as const;
 
 export const footer = {
@@ -223,6 +242,13 @@ export const scrollDownLabel: LocalizedText = {
 export const menuLabels = {
   open: { zh: '打开菜单', en: 'Open menu' },
   close: { zh: '关闭菜单', en: 'Close menu' },
+} as const;
+
+/** 通用无障碍文案 */
+export const a11yLabels = {
+  backToTop: { zh: '返回顶部', en: 'Back to top' },
+  skipToContent: { zh: '跳到主要内容', en: 'Skip to main content' },
+  whatsappCta: { zh: 'WhatsApp 咨询', en: 'Chat on WhatsApp' },
 } as const;
 
 /** 真实案例页文案 */
