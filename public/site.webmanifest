@@ -1,0 +1,19 @@
+{
+  "name": "KLB瓷砖家具美容 / KLB Tile & Furniture Beauty",
+  "short_name": "KLB",
+  "description": "专注补洞修复与手工调色 — 吉隆坡・雪兰莪・森美兰",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf9f7",
+  "theme_color": "#332e28",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

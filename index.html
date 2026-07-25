@@ -2,70 +2,130 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#332e28" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
 
-    <title>KLB瓷砖家具美容 — 专业补洞修复与手工调色 | KLB Tile & Furniture Beauty</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+    <link rel="apple-touch-icon" href="./assets/logo.svg" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <link rel="canonical" href="https://klb-workshop.pages.dev/" />
+
+    <title>KLB瓷砖家具美容 — 吉隆坡・雪兰莪补洞修复与手工调色 | KLB Tile &amp; Furniture Beauty</title>
     <meta
       name="description"
-      content="KLB瓷砖家具美容专注补洞修复与手工调色，为木质、大理石、瓷砖等材质提供专业修复服务。KLB Tile & Furniture Beauty specializes in hole repair and custom color mixing for wood, marble, and tiles."
+      content="KLB瓷砖家具美容专注补洞修复与手工调色，服务吉隆坡、雪兰莪、森美兰，为木质、大理石、瓷砖等材质提供专业修复。KLB Tile &amp; Furniture Beauty — hole repair and custom colour matching for wood, marble and tiles in Kuala Lumpur, Selangor and Negeri Sembilan."
     />
     <meta
       name="keywords"
-      content="补洞修复,手工调色,木质修复,大理石修复,瓷砖修复,KLB瓷砖家具美容,hole repair,color mixing,KLB Tile & Furniture Beauty"
+      content="补洞修复,手工调色,木质修复,大理石修复,瓷砖修复,家具美容,吉隆坡,雪兰莪,森美兰,KLB瓷砖家具美容,hole repair,colour matching,furniture repair,tile repair,Kuala Lumpur,Selangor"
     />
+    <meta name="author" content="KLB瓷砖家具美容 / KLB Tile &amp; Furniture Beauty" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="KLB瓷砖家具美容 — 专业补洞修复与手工调色 | KLB Tile & Furniture Beauty" />
+    <meta property="og:site_name" content="KLB瓷砖家具美容" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_MY" />
+    <meta property="og:url" content="https://klb-workshop.pages.dev/" />
+    <meta property="og:title" content="KLB瓷砖家具美容 — 专业补洞修复与手工调色 | KLB Tile &amp; Furniture Beauty" />
     <meta
       property="og:description"
-      content="专注补洞修复与手工调色，让每一道瑕疵消失于无形。Specialized in hole repair and custom color mixing."
+      content="专注补洞修复与手工调色，让每一道瑕疵消失于无形。Specialised in hole repair and custom colour matching."
     />
-    <meta property="og:image" content="/assets/hero-craftsman.jpg" />
+    <meta property="og:image" content="https://klb-workshop.pages.dev/assets/hero-craftsman.jpg" />
+    <meta property="og:image:alt" content="匠人在木质工作台上进行精细修复 / Craftsman performing fine repair" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="KLB瓷砖家具美容 — 专业补洞修复与手工调色 | KLB Tile & Furniture Beauty" />
+    <meta name="twitter:title" content="KLB瓷砖家具美容 — 专业补洞修复与手工调色 | KLB Tile &amp; Furniture Beauty" />
     <meta
       name="twitter:description"
-      content="专注补洞修复与手工调色，让每一道瑕疵消失于无形。Specialized in hole repair and custom color mixing."
+      content="专注补洞修复与手工调色，让每一道瑕疵消失于无形。Specialised in hole repair and custom colour matching."
     />
+    <meta name="twitter:image" content="https://klb-workshop.pages.dev/assets/hero-craftsman.jpg" />
 
-    <!-- 字体预连接 + 加载 -->
+    <!-- 首屏图预加载（LCP） -->
+    <link rel="preload" as="image" href="./assets/hero-craftsman.jpg" fetchpriority="high" />
+
+    <!-- 字体：只取需要的字重区间，去掉 italic 轴，体积显著下降 -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&display=swap"
       rel="stylesheet"
     />
 
-    <!-- 刷新时强制回到页面顶部（Hero 区） -->
-    <script>
-      (function () {
-        if ('scrollRestoration' in history) {
-          history.scrollRestoration = 'manual';
+    <!-- 本地商家结构化数据（Google 本地搜索 / 富媒体结果） -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HomeAndConstructionBusiness",
+        "@id": "https://klb-workshop.pages.dev/#business",
+        "name": "KLB瓷砖家具美容",
+        "alternateName": "KLB Tile & Furniture Beauty",
+        "url": "https://klb-workshop.pages.dev/",
+        "image": "https://klb-workshop.pages.dev/assets/hero-craftsman.jpg",
+        "logo": "https://klb-workshop.pages.dev/assets/logo.svg",
+        "description": "专注补洞修复与手工调色，为木质、大理石、瓷砖等材质提供专业修复服务。",
+        "telephone": "+60162523524",
+        "email": "ck.887@outlook.com",
+        "priceRange": "$$",
+        "currenciesAccepted": "MYR",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "MY",
+          "addressRegion": "Kuala Lumpur"
+        },
+        "areaServed": [
+          { "@type": "City", "name": "Kuala Lumpur" },
+          { "@type": "State", "name": "Selangor" },
+          { "@type": "State", "name": "Negeri Sembilan" }
+        ],
+        "sameAs": [
+          "https://www.rednote.com/user/profile/61ab537d000000001000d825"
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "修复服务 / Repair Services",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "补洞修复 / Hole Repair",
+                "description": "木质、大理石、瓷砖等材质的孔洞与磕碰修复。"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "手工调色 / Custom Colour Matching",
+                "description": "针对木纹、石材、涂料的精准手工调色还原。"
+              }
+            }
+          ]
         }
-        window.addEventListener('load', function () {
-          window.scrollTo(0, 0);
-        });
-      })();
-    </script>
-
-    <script type="module">
-      if (import.meta.hot?.on) {
-        import.meta.hot.on('vite:error', (error) => {
-          if (error.err) {
-            console.error(
-              [error.err.message, error.err.frame].filter(Boolean).join('\n'),
-            )
-          }
-        })
       }
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="padding: 2rem; font-family: system-ui, sans-serif; line-height: 1.7">
+        <h1>KLB瓷砖家具美容 / KLB Tile &amp; Furniture Beauty</h1>
+        <p>专注补洞修复与手工调色，服务吉隆坡、雪兰莪、森美兰。</p>
+        <p>Hole repair &amp; custom colour matching in Kuala Lumpur, Selangor and Negeri Sembilan.</p>
+        <p>
+          WhatsApp: <a href="https://wa.me/60162523524">016-252 3524</a><br />
+          Email: <a href="mailto:ck.887@outlook.com">ck.887@outlook.com</a>
+        </p>
+        <p>此网站需要 JavaScript 才能完整显示。Please enable JavaScript for the full experience.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,0 +1,4 @@
+# 友好短链（Cloudflare Pages）
+/cases    /cases.html    200
+/case     /cases.html    301
+/whatsapp https://wa.me/60162523524 302
