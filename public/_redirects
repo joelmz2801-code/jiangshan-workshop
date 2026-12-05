@@ -1,4 +1,5 @@
 # 友好短链（Cloudflare Pages）
-/cases    /cases.html    200
-/case     /cases.html    301
+# 注：Cloudflare Pages Pretty URLs 原生把 cases.html 映射到 /cases，
+# 不能写 `/cases /cases.html 200`，否则会与 Pretty URLs 的 308 重定向形成死循环。
+/case     /cases                    301
 /whatsapp https://wa.me/60162523524 302
