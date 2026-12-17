@@ -75,8 +75,7 @@ export default function Hero() {
                 lineHeight: 1.5,
                 letterSpacing: '0.02em',
                 maxWidth: '620px',
-                marginTop: '0.75rem',
-                margin: 0,
+                margin: '0.75rem 0 0',
               }}
             >
               {hero.title.en}
