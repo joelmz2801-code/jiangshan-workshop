@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://klb-workshop.pages.dev/sitemap.xml
+Sitemap: https://klb-tile-beauty.pages.dev/sitemap.xml

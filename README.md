@@ -2,7 +2,7 @@
 
 工艺修补工作室展示型官网，Vite + React + TypeScript + TailwindCSS，中英双语，部署在 Cloudflare Pages。
 
-线上地址：<https://klb-workshop.pages.dev/>
+线上地址：<https://klb-tile-beauty.pages.dev/>
 
 ## 技术栈
 

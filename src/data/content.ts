@@ -7,7 +7,7 @@ import type { LocalizedText } from '@/i18n/LanguageContext';
 import { asset } from '@/lib/asset';
 
 /** 站点线上地址（用于分享链接、结构化数据等） */
-export const SITE_URL = 'https://klb-workshop.pages.dev';
+export const SITE_URL = 'https://klb-tile-beauty.pages.dev';
 
 /** WhatsApp 国际格式号码（马来西亚 +60，去掉前导 0） */
 export const WHATSAPP_NUMBER = '60162523524';
